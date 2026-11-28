@@ -1,62 +1,83 @@
 import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { obtenerHabitacion, estaDisponible } from '../data/db';
+import { habitacionesApi } from '../api/hotelApi';
+import useCargar from '../hooks/useCargar';
 import { useReserva } from '../context/ReservaContext';
-import { formatoCLP } from '../utils';
+import { useAuth } from '../context/AuthContext';
+import { formatoCLP, precioNoche, tipoDe } from '../utils';
 import Boton from '../components/Boton';
+import EstadoCarga from '../components/EstadoCarga';
 
 export default function DetalleHabitacion() {
-  const { codigo } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
   const { setSeleccion } = useReserva();
-  const habitacion = obtenerHabitacion(codigo);
+  const { tieneRol } = useAuth();
+  const { datos: habitacion, cargando, error: errorCarga } = useCargar(() => habitacionesApi.obtener(id), [id]);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [error, setError] = useState('');
+  const [consultando, setConsultando] = useState(false);
 
-  if (!habitacion) {
+  if (cargando || errorCarga) {
     return (
       <div className="container my-5">
-        <div className="alert alert-warning">Habitación no encontrada.</div>
-        <Link to="/habitaciones">Volver</Link>
+        <EstadoCarga cargando={cargando} error={errorCarga} />
+        {errorCarga && <Link to="/habitaciones">Volver</Link>}
       </div>
     );
   }
 
-  const reservar = () => {
+  const reservar = async () => {
     if (!checkIn || !checkOut || checkOut <= checkIn) {
       setError('Selecciona fechas válidas: la salida debe ser posterior a la llegada.');
       return;
     }
-    if (!estaDisponible(codigo, checkIn, checkOut)) {
-      setError('La habitación no está disponible en esas fechas.');
-      return;
+    setConsultando(true);
+    try {
+      // Se consulta al backend qué habitaciones están libres en esas fechas
+      const libres = await habitacionesApi.disponibles(checkIn, checkOut);
+      if (!libres.some((h) => h.id === habitacion.id)) {
+        setError('La habitación no está disponible en esas fechas.');
+        return;
+      }
+      setSeleccion({ habitacion, checkIn, checkOut });
+      navigate('/reserva');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setConsultando(false);
     }
-    setSeleccion({ habitacion, checkIn, checkOut });
-    navigate('/reserva');
   };
 
   return (
     <div className="container my-5">
       <div className="row g-4">
         <div className="col-12 col-lg-7">
-          <h1>{habitacion.tipo} <small className="text-muted fs-5">{habitacion.codigo}</small></h1>
+          <h1>{tipoDe(habitacion)} <small className="text-muted fs-5">{habitacion.codigo}</small></h1>
           <p className="lead">{habitacion.descripcion}</p>
           <p>👥 Capacidad: {habitacion.capacidad}</p>
-          <p className="fs-4 fw-bold">{formatoCLP(habitacion.precio)} / noche</p>
+          <p className="fs-4 fw-bold">
+            {habitacion.oferta && <del className="text-muted fs-6 me-2">{formatoCLP(habitacion.precio)}</del>}
+            {formatoCLP(precioNoche(habitacion))} / noche
+          </p>
+          <p>Estado: <span className="badge bg-secondary">{habitacion.estado}</span></p>
           <p>Incluye desayuno buffet.</p>
         </div>
-        <div className="col-12 col-lg-5">
-          <div className="card p-3 shadow-sm">
-            <h5>Elige tus fechas</h5>
-            <label className="form-label" htmlFor="in">Llegada</label>
-            <input id="in" type="date" className="form-control mb-2" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
-            <label className="form-label" htmlFor="out">Salida</label>
-            <input id="out" type="date" className="form-control mb-3" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} />
-            {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
-            <Boton etiqueta="Agregar a mi reserva" variante="success" onClick={reservar} />
+        {/* El vendedor solo visualiza el detalle: no ve el formulario para reservar */}
+        {!tieneRol('VENDEDOR') && (
+          <div className="col-12 col-lg-5">
+            <div className="card p-3 shadow-sm">
+              <h5>Elige tus fechas</h5>
+              <label className="form-label" htmlFor="in">Llegada</label>
+              <input id="in" type="date" className="form-control mb-2" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
+              <label className="form-label" htmlFor="out">Salida</label>
+              <input id="out" type="date" className="form-control mb-3" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} />
+              {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
+              <Boton etiqueta={consultando ? 'Consultando...' : 'Agregar a mi reserva'} variante="success" onClick={reservar} />
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

@@ -1,8 +1,19 @@
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useReserva } from '../context/ReservaContext';
+import { useAuth } from '../context/AuthContext';
+
+const NOMBRE_ROL = { ADMIN: 'Administrador', VENDEDOR: 'Vendedor', CLIENTE: 'Cliente' };
 
 export default function Navbar() {
-  const { seleccion, usuario, setUsuario } = useReserva();
+  const { seleccion } = useReserva();
+  const { usuario, cerrarSesion, tieneRol } = useAuth();
+  const navigate = useNavigate();
+
+  const salir = () => {
+    cerrarSesion();
+    navigate('/');
+  };
+
   return (
     <nav className="navbar navbar-expand-md navbar-dark bg-dark">
       <div className="container">
@@ -17,22 +28,31 @@ export default function Navbar() {
             <li className="nav-item"><NavLink className="nav-link" to="/ofertas">Ofertas</NavLink></li>
             <li className="nav-item"><NavLink className="nav-link" to="/nosotros">Nosotros</NavLink></li>
             <li className="nav-item"><NavLink className="nav-link" to="/contacto">Contacto</NavLink></li>
-            {/* El enlace Admin solo aparece si inició sesión un administrador */}
-            {usuario?.rol === 'admin' && (
+            {/* Cada rol ve solo los enlaces que le corresponden */}
+            {tieneRol('CLIENTE') && (
+              <li className="nav-item"><NavLink className="nav-link" to="/mis-reservas">Mis reservas</NavLink></li>
+            )}
+            {tieneRol('ADMIN') && (
               <li className="nav-item"><NavLink className="nav-link" to="/admin">Admin</NavLink></li>
+            )}
+            {tieneRol('VENDEDOR') && (
+              <li className="nav-item"><NavLink className="nav-link" to="/admin">Panel vendedor</NavLink></li>
             )}
           </ul>
           {usuario ? (
             <span className="navbar-text me-3">
-              Hola, {usuario.nombre}{' '}
-              <button className="btn btn-outline-light btn-sm ms-2" onClick={() => setUsuario(null)}>Salir</button>
+              Hola, {usuario.nombre} <span className="badge bg-secondary">{NOMBRE_ROL[usuario.rol]}</span>
+              <button className="btn btn-outline-light btn-sm ms-2" onClick={salir}>Salir</button>
             </span>
           ) : (
             <Link className="btn btn-outline-light btn-sm me-3" to="/login">Ingresar</Link>
           )}
-          <Link className="btn btn-success btn-sm" to="/reserva">
-            🛏 Mi reserva {seleccion ? '(1)' : '(0)'}
-          </Link>
+          {/* El vendedor no reserva, por eso no ve el carrito */}
+          {!tieneRol('VENDEDOR') && (
+            <Link className="btn btn-success btn-sm" to="/reserva">
+              🛏 Mi reserva {seleccion ? '(1)' : '(0)'}
+            </Link>
+          )}
         </div>
       </div>
     </nav>

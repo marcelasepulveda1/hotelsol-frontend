@@ -1,29 +1,34 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { useReserva } from '../context/ReservaContext';
-import { iniciarSesion } from '../data/db';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { inicioSegunRol } from '../utils';
 
 export default function Login() {
-  const { setUsuario } = useReserva();
+  const { iniciarSesion } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [correo, setCorreo] = useState('');
   const [clave, setClave] = useState('');
   const [error, setError] = useState('');
+  const [enviando, setEnviando] = useState(false);
 
-  const enviar = (ev) => {
+  const enviar = async (ev) => {
     ev.preventDefault();
     if (!correo.trim() || !clave.trim()) {
       setError('Ingresa tu correo y contraseña.');
       return;
     }
-    const resultado = iniciarSesion(correo, clave);
-    if (!resultado.ok) {
-      setError(resultado.mensaje);
-      return;
+    setEnviando(true);
+    try {
+      // POST /api/v1/auth/login → el backend responde con los tokens JWT
+      const usuario = await iniciarSesion(correo, clave);
+      // Vuelve a la página que pidió el login; si no, va a la página según su rol
+      navigate(location.state?.desde || inicioSegunRol(usuario.rol), { replace: true });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setEnviando(false);
     }
-    setUsuario(resultado.usuario);
-    // El administrador va al panel; el cliente vuelve al inicio
-    navigate(resultado.usuario.rol === 'admin' ? '/admin' : '/');
   };
 
   return (
@@ -39,7 +44,9 @@ export default function Login() {
           <label className="form-label" htmlFor="clave">Contraseña</label>
           <input id="clave" type="password" className="form-control" value={clave} onChange={(e) => setClave(e.target.value)} />
         </div>
-        <button type="submit" className="btn btn-success w-100">Ingresar</button>
+        <button type="submit" className="btn btn-success w-100" disabled={enviando}>
+          {enviando ? 'Ingresando...' : 'Ingresar'}
+        </button>
       </form>
       <p className="mt-3 text-center">
         ¿No tienes cuenta? <Link to="/registro">Regístrate</Link>

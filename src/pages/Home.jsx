@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
-import { listarHabitaciones } from '../data/db';
+import { habitacionesApi } from '../api/hotelApi';
+import useCargar from '../hooks/useCargar';
 import ListaHabitaciones from '../components/ListaHabitaciones';
+import EstadoCarga from '../components/EstadoCarga';
 
 export default function Home() {
-  const destacadas = listarHabitaciones().slice(0, 3);
+  const { datos, cargando, error } = useCargar(habitacionesApi.listar);
   return (
     <>
       <section className="bg-warning-subtle py-5 text-center">
@@ -15,7 +17,8 @@ export default function Home() {
       </section>
       <section className="container my-5">
         <h2 className="mb-4">Habitaciones destacadas</h2>
-        <ListaHabitaciones habitaciones={destacadas} />
+        <EstadoCarga cargando={cargando} error={error} />
+        {datos && <ListaHabitaciones habitaciones={datos.slice(0, 3)} />}
       </section>
     </>
   );

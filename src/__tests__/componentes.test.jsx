@@ -5,7 +5,9 @@ import { MemoryRouter } from 'react-router-dom';
 import Boton from '../components/Boton';
 import ListaHabitaciones from '../components/ListaHabitaciones';
 import Filtros from '../components/Filtros';
-import { datosIniciales } from '../data/db';
+import EstadoCarga from '../components/EstadoCarga';
+import { habitacionesIniciales } from './apoyo/apiFalsa';
+import { formatoCLP, precioNoche, calcularNoches, inicioSegunRol } from '../utils';
 
 const conRouter = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
@@ -18,21 +20,21 @@ describe('Componentes reutilizables', () => {
     expect(alHacerClic).toHaveBeenCalledTimes(1);
   });
 
-  // Prueba de RENDERIZADO de lista
   it('ListaHabitaciones renderiza todas las habitaciones recibidas', () => {
-    conRouter(<ListaHabitaciones habitaciones={datosIniciales.habitaciones} />);
+    conRouter(<ListaHabitaciones habitaciones={habitacionesIniciales()} />);
     expect(screen.getAllByText('Ver detalle')).toHaveLength(6);
   });
 
-  // Prueba de RENDERIZADO CONDICIONAL
   it('ListaHabitaciones muestra un aviso cuando la lista está vacía', () => {
     conRouter(<ListaHabitaciones habitaciones={[]} />);
     expect(screen.getByText(/No hay habitaciones/)).toBeInTheDocument();
   });
 
-  it('la tarjeta muestra la insignia de oferta solo si la habitación está en oferta', () => {
-    conRouter(<ListaHabitaciones habitaciones={datosIniciales.habitaciones.slice(0, 2)} />);
+  it('la tarjeta muestra el tipo (categoría), la oferta y el precio con descuento', () => {
+    conRouter(<ListaHabitaciones habitaciones={habitacionesIniciales().slice(0, 2)} />);
     expect(screen.getAllByText('-20%')).toHaveLength(1);
+    expect(screen.getByText('Doble')).toBeInTheDocument();
+    expect(screen.getByText(formatoCLP(52000), { exact: false })).toBeInTheDocument();
   });
 
   it('Filtros avisa al padre cuando el usuario escribe o elige un tipo', async () => {
@@ -43,5 +45,22 @@ describe('Componentes reutilizables', () => {
     await userEvent.selectOptions(screen.getByLabelText('Tipo'), 'Suite');
     expect(onTexto).toHaveBeenCalledWith('a');
     expect(onTipo).toHaveBeenCalledWith('Suite');
+  });
+
+  it('EstadoCarga muestra el spinner, el error o nada', () => {
+    const { rerender, container } = render(<EstadoCarga cargando />);
+    expect(screen.getByText('Cargando...')).toBeInTheDocument();
+    rerender(<EstadoCarga cargando={false} error="Falló" />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Falló');
+    rerender(<EstadoCarga cargando={false} error="" />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('utilidades: precio con oferta, noches y página inicial según rol', () => {
+    expect(precioNoche({ precio: 100000, oferta: true })).toBe(80000);
+    expect(precioNoche({ precio: 100000, oferta: false })).toBe(100000);
+    expect(calcularNoches('2026-12-01', '2026-12-04')).toBe(3);
+    expect(inicioSegunRol('VENDEDOR')).toBe('/admin');
+    expect(inicioSegunRol('CLIENTE')).toBe('/');
   });
 });

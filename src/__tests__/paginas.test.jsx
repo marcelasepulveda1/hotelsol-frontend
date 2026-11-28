@@ -3,79 +3,104 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
+import { iniciarComo } from './apoyo/apiFalsa';
 
 const irA = (ruta) => render(<MemoryRouter initialEntries={[ruta]}><App /></MemoryRouter>);
 
-describe('Páginas y flujos', () => {
-  // Prueba de ESTADO: el filtro cambia lo que se muestra
-  it('el buscador filtra las habitaciones al escribir', async () => {
+describe('Tienda conectada a la API', () => {
+  it('carga las habitaciones desde la API y el buscador las filtra', async () => {
     irA('/habitaciones');
-    expect(screen.getAllByText('Ver detalle')).toHaveLength(6);
+    expect(screen.getByText('Cargando...')).toBeInTheDocument();
+    expect(await screen.findAllByText('Ver detalle')).toHaveLength(6);
     await userEvent.type(screen.getByLabelText('Buscar'), 'jacuzzi');
     expect(screen.getAllByText('Ver detalle')).toHaveLength(1);
     await userEvent.selectOptions(screen.getByLabelText('Tipo'), 'Single');
     expect(screen.getByText(/No hay habitaciones/)).toBeInTheDocument();
   });
 
-  it('Ofertas muestra solo habitaciones en oferta y Home muestra destacadas', () => {
-    irA('/ofertas');
-    expect(screen.getAllByText('Ver detalle')).toHaveLength(2);
+  it('Ofertas muestra solo las habitaciones en oferta y Home las destacadas', async () => {
+    const { unmount } = irA('/ofertas');
+    expect(await screen.findAllByText('Ver detalle')).toHaveLength(2);
+    unmount();
+    irA('/');
+    expect(await screen.findAllByText('Ver detalle')).toHaveLength(3);
   });
 
-  it('muestra error si las fechas no son válidas o no hay disponibilidad', async () => {
-    irA('/habitaciones/HB005');
-    await userEvent.click(screen.getByRole('button', { name: 'Agregar a mi reserva' }));
+  it('si el backend está apagado se muestra un mensaje de error', async () => {
+    fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    irA('/habitaciones');
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo conectar con el servidor');
+  });
+
+  it('detalle: valida las fechas y consulta la disponibilidad al backend', async () => {
+    irA('/habitaciones/5');
+    await userEvent.click(await screen.findByRole('button', { name: 'Agregar a mi reserva' }));
     expect(screen.getByRole('alert')).toHaveTextContent('fechas válidas');
     await userEvent.type(screen.getByLabelText('Llegada'), '2026-10-22');
     await userEvent.type(screen.getByLabelText('Salida'), '2026-10-24');
     await userEvent.click(screen.getByRole('button', { name: 'Agregar a mi reserva' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('no está disponible');
+    expect(await screen.findByRole('alert')).toHaveTextContent('no está disponible');
   });
 
-  it('flujo completo: elegir habitación, agregar servicio, validar formulario y confirmar', async () => {
-    irA('/habitaciones/HB002');
-    await userEvent.type(screen.getByLabelText('Llegada'), '2026-11-10');
-    await userEvent.type(screen.getByLabelText('Salida'), '2026-11-12');
+  it('detalle de una habitación que no existe muestra el error del backend', async () => {
+    irA('/habitaciones/999');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Habitación no encontrada');
+  });
+
+  it('para confirmar la reserva hay que iniciar sesión', async () => {
+    localStorage.setItem('hotelsol_carrito', JSON.stringify({
+      seleccion: { habitacion: { id: 2, codigo: 'HB002', precio: 65000, oferta: true, precioFinal: 52000, categoria: { nombre: 'Doble' } }, checkIn: '2026-12-10', checkOut: '2026-12-12' },
+      servicios: [],
+    }));
+    irA('/checkout');
+    expect(screen.getByRole('alert')).toHaveTextContent('debes iniciar sesión');
+  });
+
+  it('flujo completo del cliente: elegir habitación, servicio, login y confirmar (POST /reservas)', async () => {
+    iniciarComo('juan@correo.cl');
+    irA('/habitaciones/2');
+    await userEvent.type(await screen.findByLabelText('Llegada'), '2026-12-10');
+    await userEvent.type(screen.getByLabelText('Salida'), '2026-12-12');
     await userEvent.click(screen.getByRole('button', { name: 'Agregar a mi reserva' }));
-    expect(screen.getByText(/2 noche/)).toBeInTheDocument();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Agregar' })[0]);
+    expect(await screen.findByText(/2 noche/)).toBeInTheDocument();
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Agregar' }))[0]);
+    expect(screen.getByText(/Total: \$116\.000/)).toBeInTheDocument(); // 52.000 x 2 + 12.000
     await userEvent.click(screen.getByRole('button', { name: 'Quitar' }));
     await userEvent.click(screen.getByRole('button', { name: 'Continuar al pago' }));
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar reserva' }));
     expect(screen.getByText('El nombre es obligatorio')).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText('Nombre'), 'Marcela');
-    await userEvent.type(screen.getByLabelText('Apellidos'), 'Sepúlveda');
-    await userEvent.type(screen.getByLabelText('Correo'), 'marcela@correo.cl');
+    await userEvent.type(screen.getByLabelText('Nombre'), 'Juan');
+    await userEvent.type(screen.getByLabelText('Apellidos'), 'Pérez');
+    await userEvent.type(screen.getByLabelText('Correo'), 'juan@correo.cl');
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar reserva' }));
-    expect(screen.getByText(/Reserva confirmada/)).toBeInTheDocument();
-    expect(screen.getByText('RS006')).toBeInTheDocument();
+    expect(await screen.findByText(/Reserva confirmada/)).toBeInTheDocument();
+    expect(screen.getByText('RS003')).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/reservas'),
+      expect.objectContaining({ method: 'POST', headers: expect.objectContaining({ Authorization: 'Bearer token-juan@correo.cl' }) }));
+    await userEvent.click(screen.getByRole('link', { name: 'Ver mis reservas' }));
+    expect(await screen.findByText('RS003')).toBeInTheDocument();
   });
 
-  it('Nosotros y el listado de reservas del admin se renderizan con los datos del caso', () => {
-    const { unmount } = irA('/nosotros');
-    expect(screen.getByRole('heading', { name: 'Nosotros' })).toBeInTheDocument();
+  it('si la habitación se ocupó mientras tanto, se muestra la página de error', async () => {
+    iniciarComo('juan@correo.cl');
+    localStorage.setItem('hotelsol_carrito', JSON.stringify({
+      seleccion: { habitacion: { id: 2, codigo: 'HB002', precio: 65000, oferta: true, precioFinal: 52000, categoria: { nombre: 'Doble' } }, checkIn: '2026-10-21', checkOut: '2026-10-22' },
+      servicios: [],
+    }));
+    irA('/checkout');
+    await userEvent.type(screen.getByLabelText('Nombre'), 'Juan');
+    await userEvent.type(screen.getByLabelText('Apellidos'), 'Pérez');
+    await userEvent.type(screen.getByLabelText('Correo'), 'juan@correo.cl');
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar reserva' }));
+    expect(await screen.findByText(/No se pudo realizar la reserva/)).toBeInTheDocument();
+    expect(screen.getByText(/ya está reservada/)).toBeInTheDocument();
+  });
+
+  it('el carrito vacío invita a ver habitaciones y Nosotros se renderiza', () => {
+    const { unmount } = irA('/reserva');
+    expect(screen.getByText('Aún no has elegido una habitación.')).toBeInTheDocument();
     unmount();
-    irA('/admin/reservas');
-    expect(screen.getByText('RS001')).toBeInTheDocument();
-    expect(screen.getByText('María González')).toBeInTheDocument();
-  });
-
-  it('panel admin: crear, editar y eliminar una habitación', async () => {
-    irA('/admin/habitaciones');
-    await userEvent.click(screen.getByRole('button', { name: 'Crear habitación' }));
-    expect(screen.getByText(/Completa código/)).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText('Código'), 'HB007');
-    await userEvent.type(screen.getByLabelText('Tipo'), 'Ejecutiva');
-    await userEvent.clear(screen.getByLabelText('Precio'));
-    await userEvent.type(screen.getByLabelText('Precio'), '80000');
-    await userEvent.click(screen.getByLabelText('Oferta'));
-    await userEvent.click(screen.getByRole('button', { name: 'Crear habitación' }));
-    expect(screen.getByText('Ejecutiva')).toBeInTheDocument();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Editar' })[6]);
-    await userEvent.selectOptions(screen.getByLabelText('Estado'), 'Mantención');
-    await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
-    expect(screen.getByText('Habitación actualizada.')).toBeInTheDocument();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[6]);
-    expect(screen.queryByText('Ejecutiva')).not.toBeInTheDocument();
+    irA('/nosotros');
+    expect(screen.getByRole('heading', { name: 'Nosotros' })).toBeInTheDocument();
   });
 });

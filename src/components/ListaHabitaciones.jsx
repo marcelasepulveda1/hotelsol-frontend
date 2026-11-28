@@ -8,7 +8,7 @@ export default function ListaHabitaciones({ habitaciones }) {
   return (
     <div className="row g-4">
       {habitaciones.map((h) => (
-        <div className="col-12 col-md-6 col-lg-4" key={h.codigo}>
+        <div className="col-12 col-md-6 col-lg-4" key={h.id}>
           <HabitacionCard habitacion={h} />
         </div>
       ))}

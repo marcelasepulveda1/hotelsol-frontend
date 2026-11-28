@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useReserva } from '../context/ReservaContext';
-import { registrarUsuario } from '../data/db';
+import { useAuth } from '../context/AuthContext';
 
 const vacio = { nombre: '', correo: '', clave: '', confirmar: '' };
 
 export default function Registro() {
-  const { setUsuario } = useReserva();
+  const { registrarse } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState(vacio);
   const [errores, setErrores] = useState({});
@@ -22,19 +21,18 @@ export default function Registro() {
     return e;
   };
 
-  const enviar = (ev) => {
+  const enviar = async (ev) => {
     ev.preventDefault();
     const e = validar();
-    if (Object.keys(e).length === 0) {
-      const resultado = registrarUsuario({ nombre: form.nombre, correo: form.correo, clave: form.clave });
-      if (resultado.ok) {
-        setUsuario(resultado.usuario);
-        navigate('/');
-        return;
-      }
-      e.correo = resultado.mensaje; // correo repetido
-    }
     setErrores(e);
+    if (Object.keys(e).length > 0) return;
+    try {
+      // POST /api/v1/auth/registro → crea la cuenta con rol CLIENTE y deja la sesión iniciada
+      await registrarse({ nombre: form.nombre, correo: form.correo, clave: form.clave });
+      navigate('/');
+    } catch (err) {
+      setErrores({ correo: err.campos?.correo || err.message }); // por ejemplo, correo repetido
+    }
   };
 
   const campo = (name, label, type = 'text') => (

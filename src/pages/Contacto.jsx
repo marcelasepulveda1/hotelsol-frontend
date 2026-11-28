@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { guardarMensaje } from '../data/db';
+import { guardarMensaje } from '../data/mensajes';
 
 const vacio = { nombre: '', correo: '', asunto: 'Consulta', mensaje: '' };
 
