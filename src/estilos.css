@@ -193,3 +193,5 @@ main > .container.my-5 {
 @media (max-width: 1399px) { .navbar .nav-link { padding-left: .45rem !important; padding-right: .45rem !important; font-size: .78rem; } }
 /* El buscador de la portada mantiene su vidrio oscuro (las etiquetas son blancas) */
 .buscador.card { background: rgba(28, 26, 23, .38) !important; border-color: rgba(255, 255, 255, .3); }
+/* En login y registro la foto llega justo hasta el pie de página */
+main:has(.pagina-foto) + footer { margin-top: 0 !important; }
