@@ -7,6 +7,7 @@ import '@fontsource/nunito/400.css';
 import '@fontsource/nunito/700.css';
 import '@fontsource/playfair-display/600.css';
 import '@fontsource/playfair-display/700.css';
+import '@fontsource/great-vibes/400.css';
 import './estilos.css';
 import App from './App';
 

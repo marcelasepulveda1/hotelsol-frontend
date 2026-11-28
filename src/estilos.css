@@ -31,7 +31,11 @@ h1, h2, h3, .navbar-brand, .display-5, .card-title { font-family: 'Playfair Disp
   border-bottom: 1px solid rgba(255, 255, 255, .15);
 }
 main { padding-top: 64px; }
-.navbar-brand { color: #fff !important; font-size: 1.6rem; letter-spacing: 1px; font-style: italic; }
+.navbar-brand, .logo-hotelsol {
+  font-family: 'Great Vibes', 'Playfair Display', cursive !important;
+  font-weight: 400; font-size: 2.1rem; letter-spacing: .5px; line-height: 1;
+}
+.navbar-brand { color: #fff !important; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
 .navbar .nav-link { color: rgba(255, 255, 255, .85) !important; text-transform: uppercase; font-size: .82rem; letter-spacing: 1px; }
 .navbar .nav-link.active, .navbar .nav-link:hover { color: #fff !important; }
 .navbar .nav-link.active { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: rgba(255, 255, 255, .7); }

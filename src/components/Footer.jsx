@@ -7,7 +7,7 @@ export default function Footer() {
       <div className="container">
         <div className="row g-4">
           <div className="col-12 col-md-5">
-            <h5>HotelSol</h5>
+            <h5 className="logo-hotelsol">HotelSol</h5>
             <p className="small mb-0">Hotel boutique de 40 habitaciones en Providencia. Te recibimos desde 2012 con desayuno incluido y atención personalizada.</p>
           </div>
           <div className="col-6 col-md-3">
