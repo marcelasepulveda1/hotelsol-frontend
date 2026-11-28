@@ -1,4 +1,4 @@
-import { NavLink, Link, useNavigate } from 'react-router-dom';
+import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useReserva } from '../context/ReservaContext';
 import { useAuth } from '../context/AuthContext';
 import BotonTema from './BotonTema';
@@ -9,6 +9,8 @@ export default function Navbar() {
   const { seleccion } = useReserva();
   const { usuario, cerrarSesion, tieneRol } = useAuth();
   const navigate = useNavigate();
+  // Sobre las páginas con foto de fondo la barra es transparente; en el resto, carbón oscuro
+  const sobreFoto = ['/', '/login', '/registro'].includes(useLocation().pathname);
 
   const salir = () => {
     cerrarSesion();
@@ -16,7 +18,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="navbar navbar-expand-md navbar-dark bg-dark fixed-top">
+    <nav className={`navbar navbar-expand-md navbar-dark bg-dark fixed-top ${sobreFoto ? 'sobre-foto' : ''}`}>
       <div className="container">
         <Link className="navbar-brand" to="/">HotelSol</Link>
         <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Abrir menú">

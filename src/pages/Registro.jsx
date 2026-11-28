@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import FondoFoto from '../components/FondoFoto';
+import { DESTINOS } from '../data/fotos';
 
 const vacio = { nombre: '', correo: '', clave: '', confirmar: '' };
 
@@ -44,8 +46,9 @@ export default function Registro() {
   );
 
   return (
-    <div className="container my-5" style={{ maxWidth: 480 }}>
-      <h1 className="mb-4">Crear cuenta</h1>
+    <FondoFoto foto={DESTINOS[2]}>
+      <h1 className="mb-1">Crear cuenta</h1>
+      <p className="mb-4 small">Regístrate y reserva en segundos</p>
       <form onSubmit={enviar} noValidate>
         {campo('nombre', 'Nombre completo')}
         {campo('correo', 'Correo', 'email')}
@@ -56,6 +59,6 @@ export default function Registro() {
       <p className="mt-3 text-center">
         ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
       </p>
-    </div>
+    </FondoFoto>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { inicioSegunRol } from '../utils';
+import FondoFoto from '../components/FondoFoto';
 
 export default function Login() {
   const { iniciarSesion } = useAuth();
@@ -32,8 +33,9 @@ export default function Login() {
   };
 
   return (
-    <div className="container my-5" style={{ maxWidth: 480 }}>
-      <h1 className="mb-4">Iniciar sesión</h1>
+    <FondoFoto>
+      <h1 className="mb-1">Iniciar sesión</h1>
+      <p className="mb-4 small">Bienvenido de vuelta a HotelSol</p>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       <form onSubmit={enviar} noValidate>
         <div className="mb-3">
@@ -51,6 +53,6 @@ export default function Login() {
       <p className="mt-3 text-center">
         ¿No tienes cuenta? <Link to="/registro">Regístrate</Link>
       </p>
-    </div>
+    </FondoFoto>
   );
 }
