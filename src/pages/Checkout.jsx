@@ -74,7 +74,7 @@ export default function Checkout() {
 
   return (
     <div className="container my-5" style={{ maxWidth: 720 }}>
-      <h1 className="mb-4">Datos del huésped</h1>
+      <h1 className="titulo-seccion">Datos del huésped</h1>
       <form onSubmit={enviar} noValidate className="row g-3">
         {campo('nombre', 'Nombre')}
         {campo('apellidos', 'Apellidos')}

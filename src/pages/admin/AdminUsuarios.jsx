@@ -39,7 +39,7 @@ export default function AdminUsuarios() {
 
   return (
     <div className="container my-5">
-      <h1 className="mb-4">Usuarios</h1>
+      <h1 className="titulo-seccion">Usuarios</h1>
       {mensaje && <div className="alert alert-info">{mensaje}</div>}
       <form onSubmit={crear} className="row g-2 mb-4">
         <div className="col-12 col-md-3"><input className="form-control" name="nombre" placeholder="Nombre" value={form.nombre} onChange={cambiar} aria-label="Nombre" /></div>

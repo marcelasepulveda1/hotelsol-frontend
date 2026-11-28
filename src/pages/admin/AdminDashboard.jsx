@@ -24,7 +24,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="container my-5">
-      <h1 className="mb-4">{esAdmin ? 'Panel de administración' : 'Panel del vendedor'}</h1>
+      <h1 className="titulo-seccion">{esAdmin ? 'Panel de administración' : 'Panel del vendedor'}</h1>
       <EstadoCarga cargando={cargando} error={error} />
       {datos && (
         <div className="row g-3 mb-4">

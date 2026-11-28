@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { habitacionesApi } from '../api/hotelApi';
 import useCargar from '../hooks/useCargar';
 import { useReserva } from '../context/ReservaContext';
@@ -14,8 +14,10 @@ export default function DetalleHabitacion() {
   const { setSeleccion } = useReserva();
   const { tieneRol } = useAuth();
   const { datos: habitacion, cargando, error: errorCarga } = useCargar(() => habitacionesApi.obtener(id), [id]);
-  const [checkIn, setCheckIn] = useState('');
-  const [checkOut, setCheckOut] = useState('');
+  const [params] = useSearchParams();
+  // Si viene del buscador, las fechas ya quedan elegidas
+  const [checkIn, setCheckIn] = useState(params.get('checkIn') || '');
+  const [checkOut, setCheckOut] = useState(params.get('checkOut') || '');
   const [error, setError] = useState('');
   const [consultando, setConsultando] = useState(false);
 

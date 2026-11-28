@@ -28,7 +28,7 @@ export default function Reserva() {
 
   return (
     <div className="container my-5">
-      <h1 className="mb-4">Mi reserva</h1>
+      <h1 className="titulo-seccion">Mi reserva</h1>
       <div className="row g-4">
         <div className="col-12 col-lg-7">
           <div className="card p-3 mb-3">

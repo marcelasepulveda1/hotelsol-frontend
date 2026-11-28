@@ -9,7 +9,7 @@ export default function MisReservas() {
   const { datos, cargando, error } = useCargar(reservasApi.mias);
   return (
     <div className="container my-5">
-      <h1 className="mb-4">Mis reservas</h1>
+      <h1 className="titulo-seccion">Mis reservas</h1>
       <EstadoCarga cargando={cargando} error={error} />
       {datos && datos.length === 0 && (
         <div className="alert alert-info">

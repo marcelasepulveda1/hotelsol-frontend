@@ -65,7 +65,7 @@ export default function AdminHabitaciones() {
 
   return (
     <div className="container my-5">
-      <h1 className="mb-4">{esAdmin ? 'Gestión de habitaciones' : 'Habitaciones'}</h1>
+      <h1 className="titulo-seccion">{esAdmin ? 'Gestión de habitaciones' : 'Habitaciones'}</h1>
       {mensaje && <div className="alert alert-info">{mensaje}</div>}
 
       {/* El formulario de crear/editar solo aparece para el administrador */}

@@ -9,7 +9,7 @@ export default function AdminReservas() {
   const { datos: reservas, cargando, error } = useCargar(reservasApi.listar);
   return (
     <div className="container my-5">
-      <h1 className="mb-4">Reservas</h1>
+      <h1 className="titulo-seccion">Reservas</h1>
       <EstadoCarga cargando={cargando} error={error} />
       {reservas && (
         <div className="table-responsive">

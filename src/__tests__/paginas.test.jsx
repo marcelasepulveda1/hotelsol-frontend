@@ -104,3 +104,35 @@ describe('Tienda conectada a la API', () => {
     expect(screen.getByRole('heading', { name: 'Nosotros' })).toBeInTheDocument();
   });
 });
+
+describe('Funciones nuevas: buscador de disponibilidad y modo oscuro', () => {
+  it('el buscador de la portada valida las fechas y muestra solo las habitaciones libres para esa cantidad de huéspedes', async () => {
+    irA('/');
+    await userEvent.click(screen.getByRole('button', { name: /Buscar disponibilidad/ }));
+    expect(screen.getByRole('alert')).toHaveTextContent('fecha de salida posterior');
+    await userEvent.type(screen.getByLabelText('Llegada'), '2026-10-22');
+    await userEvent.type(screen.getByLabelText('Salida'), '2026-10-24');
+    await userEvent.selectOptions(screen.getByLabelText('Huéspedes'), '3');
+    await userEvent.click(screen.getByRole('button', { name: /Buscar disponibilidad/ }));
+    // HB005 (3 personas) está ocupada esas fechas y HB006 (4 personas) también: no quedan habitaciones para 3
+    expect(await screen.findByText(/disponibles del/)).toHaveTextContent('0 habitación(es) disponibles');
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/habitaciones/disponibles?checkIn=2026-10-22&checkOut=2026-10-24'), expect.anything());
+  });
+
+  it('desde la búsqueda, el detalle abre con las fechas ya elegidas', async () => {
+    irA('/habitaciones?checkIn=2026-12-10&checkOut=2026-12-12&huespedes=2');
+    expect(await screen.findByText(/disponibles del/)).toBeInTheDocument();
+    await userEvent.click(screen.getAllByText('Ver detalle')[0]);
+    expect(await screen.findByLabelText('Llegada')).toHaveValue('2026-12-10');
+    expect(screen.getByLabelText('Salida')).toHaveValue('2026-12-12');
+  });
+
+  it('el botón de tema cambia a modo oscuro y lo recuerda', async () => {
+    irA('/nosotros');
+    await userEvent.click(screen.getByRole('button', { name: 'Activar modo oscuro' }));
+    expect(document.documentElement).toHaveAttribute('data-bs-theme', 'dark');
+    expect(localStorage.getItem('hotelsol_tema')).toBe('oscuro');
+    await userEvent.click(screen.getByRole('button', { name: 'Activar modo claro' }));
+    expect(document.documentElement).toHaveAttribute('data-bs-theme', 'light');
+  });
+});
