@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
+import { DUNAS, ELQUI } from '../data/fotos';
 import { useReserva } from '../context/ReservaContext';
 import { useAuth } from '../context/AuthContext';
 import BotonTema from './BotonTema';
@@ -10,7 +12,13 @@ export default function Navbar() {
   const { usuario, cerrarSesion, tieneRol } = useAuth();
   const navigate = useNavigate();
   // Sobre las páginas con foto de fondo la barra es transparente; en el resto, carbón oscuro
-  const sobreFoto = ['/', '/login', '/registro'].includes(useLocation().pathname);
+  const { pathname } = useLocation();
+  const sobreFoto = ['/', '/login', '/registro'].includes(pathname);
+  // Fondo de página: Valle del Elqui en el panel y páginas de cuenta; dunas del desierto en el resto
+  useEffect(() => {
+    const elqui = /^\/(admin|mis-reservas|nosotros|contacto|creditos)/.test(pathname);
+    document.body.style.setProperty('--fondo-pagina', `url("${(elqui ? ELQUI : DUNAS).url}")`);
+  }, [pathname]);
 
   const salir = () => {
     cerrarSesion();

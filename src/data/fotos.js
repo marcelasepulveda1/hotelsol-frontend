@@ -41,6 +41,11 @@ export const FOTOS_HABITACION = {
 export const DESAYUNO = credito('Breakfast_buffet_Marriott_Hotel_Lima_02.jpg', 'Desayuno buffet', 'Kim', 'CC BY-SA 2.0');
 export const ATARDECER = credito('Puesta_de_sol_Cavancha,_Iquique.jpg', 'Atardecer en Cavancha, Iquique', 'Piolina123', 'CC BY-SA 3.0');
 
+// Fondos de página: dunas del desierto y el Valle del Elqui
+export const DUNAS = credito('Duna_Mayor,_Valle_de_la_Luna,_San_Pedro_de_Atacama,_Chile,_2016-02-01,_DD_173-175_HDR.JPG',
+  'Duna Mayor, Valle de la Luna, San Pedro de Atacama', 'Diego Delso', 'CC BY-SA 4.0');
+export const ELQUI = credito('Valle_del_Elqui_y_su_aguas....JPG', 'Valle del Elqui', 'Hostal "La Vitrola"', 'CC BY-SA 3.0');
+
 export const fotoHabitacion = (tipo) => FOTOS_HABITACION[tipo] || FOTOS_HABITACION.Doble;
 
-export const TODOS_LOS_CREDITOS = [PORTADA, ...DESTINOS, ...Object.values(FOTOS_HABITACION), DESAYUNO, ATARDECER];
+export const TODOS_LOS_CREDITOS = [PORTADA, ...DESTINOS, ...Object.values(FOTOS_HABITACION), DESAYUNO, ATARDECER, DUNAS, ELQUI];
