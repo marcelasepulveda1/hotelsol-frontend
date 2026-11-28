@@ -195,3 +195,13 @@ main > .container.my-5 {
 .buscador.card { background: rgba(28, 26, 23, .38) !important; border-color: rgba(255, 255, 255, .3); }
 /* En login y registro la foto llega justo hasta el pie de página */
 main:has(.pagina-foto) + footer { margin-top: 0 !important; }
+/* Modo oscuro: botones de contorno y campos del buscador visibles */
+[data-bs-theme='dark'] .btn-outline-primary, [data-bs-theme='dark'] .btn-outline-secondary, [data-bs-theme='dark'] .btn-outline-dark {
+  color: #ece6da; border-color: rgba(255, 255, 255, .45);
+}
+[data-bs-theme='dark'] .btn-outline-primary:hover, [data-bs-theme='dark'] .btn-outline-secondary:hover, [data-bs-theme='dark'] .btn-outline-dark:hover {
+  background: rgba(255, 255, 255, .12); color: #fff;
+}
+[data-bs-theme='dark'] .buscador .form-control, [data-bs-theme='dark'] .buscador .form-select {
+  background-color: rgba(255, 255, 255, .85); color: #2d2a26; color-scheme: light;
+}
