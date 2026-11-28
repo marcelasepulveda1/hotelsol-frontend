@@ -176,7 +176,13 @@ body {
   background: rgba(33, 30, 27, .72); border-color: rgba(255, 255, 255, .08);
 }
 [data-bs-theme='dark'] .franja { background: rgba(23, 21, 19, .55); }
-.titulo-seccion { display: inline-block; padding: .15rem .9rem; border-radius: 12px; background: rgba(255, 255, 255, .6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-[data-bs-theme='dark'] .titulo-seccion { background: rgba(20, 18, 16, .55); }
+/* Cada página interior va sobre un panel de vidrio encima de la foto */
+main > .container.my-5 {
+  padding: 2rem 2.2rem; border-radius: 18px;
+  background: rgba(255, 255, 255, .5); border: 1px solid rgba(255, 255, 255, .6);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, .15);
+}
+[data-bs-theme='dark'] main > .container.my-5 { background: rgba(20, 18, 16, .55); border-color: rgba(255, 255, 255, .1); }
 [data-bs-theme='dark'] .btn-outline-secondary, [data-bs-theme='dark'] .btn-outline-dark { color: #e4e4e4; border-color: rgba(255, 255, 255, .45); }
 
