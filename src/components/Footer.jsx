@@ -29,7 +29,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="linea text-center pt-3 mt-3">
-          <small>HotelSol · Providencia, Santiago · Desde 2012 · Foto de fondo: {ATARDECER.autor} ({ATARDECER.licencia})</small>
+          <small>HotelSol · Providencia, Santiago · Desde 2012</small>
         </div>
       </div>
     </footer>
