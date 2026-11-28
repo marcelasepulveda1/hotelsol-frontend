@@ -6,7 +6,7 @@ Frontend en **React + Vite** para el caso **HotelSol**, un hotel boutique de Pro
 
 - En la **Evaluación Parcial 3** se conectó a un backend real en Spring Boot: API REST, base de datos MySQL y seguridad con JWT y roles.
 - El backend está en **[hotelsol-backend](https://github.com/marcelasepulveda1/hotelsol-backend)**.
-- La versión de la EP2, con la base de datos simulada en localStorage, quedó guardada en el tag [`ep2`](https://github.com/marcelasepulveda1/hotelsol-frontend/tree/ep2).
+- La versión de la EP2, con la base de datos simulada en localStorage, quedó guardada en la rama [`ep2`](https://github.com/marcelasepulveda1/hotelsol-frontend/tree/ep2).
 
 ## Tecnologías
 - React 18 + Vite
