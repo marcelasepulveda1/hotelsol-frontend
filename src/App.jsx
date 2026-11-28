@@ -15,6 +15,7 @@ import Contacto from './pages/Contacto';
 import Login from './pages/Login';
 import Registro from './pages/Registro';
 import MisReservas from './pages/MisReservas';
+import Creditos from './pages/Creditos';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminHabitaciones from './pages/admin/AdminHabitaciones';
 import AdminReservas from './pages/admin/AdminReservas';
@@ -44,6 +45,7 @@ export default function App() {
               <Route path="/reserva-error" element={<Resultado exito={false} />} />
               <Route path="/nosotros" element={<Nosotros />} />
               <Route path="/contacto" element={<Contacto />} />
+              <Route path="/creditos" element={<Creditos />} />
               <Route path="/login" element={<Login />} />
               <Route path="/registro" element={<Registro />} />
 

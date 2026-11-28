@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IconoLuna, IconoSol } from './Iconos';
 
 // Modo claro / oscuro. Usa el soporte de temas de Bootstrap 5.3 (data-bs-theme) y recuerda la elección.
 export default function BotonTema() {
@@ -17,7 +18,7 @@ export default function BotonTema() {
       aria-label={oscuro ? 'Activar modo claro' : 'Activar modo oscuro'}
       title={oscuro ? 'Modo claro' : 'Modo oscuro'}
     >
-      {oscuro ? '☀️' : '🌙'}
+      {oscuro ? <IconoSol /> : <IconoLuna />}
     </button>
   );
 }

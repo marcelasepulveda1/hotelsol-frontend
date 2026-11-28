@@ -8,7 +8,7 @@ export default function Resultado({ exito }) {
     <div className="container my-5 text-center" style={{ maxWidth: 640 }}>
       {exito ? (
         <>
-          <h1 className="text-success">✔ Reserva confirmada</h1>
+          <h1 className="text-success">Reserva confirmada</h1>
           <p className="lead">Código de reserva: <strong>{state?.codigo}</strong></p>
           <p>{state?.huesped} · {state?.checkIn} → {state?.checkOut}</p>
           {state?.total != null && <p className="fs-5">Total: <strong>{formatoCLP(state.total)}</strong></p>}
@@ -16,7 +16,7 @@ export default function Resultado({ exito }) {
         </>
       ) : (
         <>
-          <h1 className="text-danger">✖ No se pudo realizar la reserva</h1>
+          <h1 className="text-danger">No se pudo realizar la reserva</h1>
           <p className="lead">{state?.mensaje || 'Ocurrió un error.'}</p>
         </>
       )}

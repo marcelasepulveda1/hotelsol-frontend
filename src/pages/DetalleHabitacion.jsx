@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { formatoCLP, precioNoche, tipoDe } from '../utils';
 import Boton from '../components/Boton';
 import EstadoCarga from '../components/EstadoCarga';
+import { fotoHabitacion } from '../data/fotos';
 
 export default function DetalleHabitacion() {
   const { id } = useParams();
@@ -56,9 +57,12 @@ export default function DetalleHabitacion() {
     <div className="container my-5">
       <div className="row g-4">
         <div className="col-12 col-lg-7">
+          <div className="bloque-foto mb-3">
+            <img src={fotoHabitacion(tipoDe(habitacion)).url} alt={`Habitación ${tipoDe(habitacion)}`} style={{ maxHeight: 380 }} />
+          </div>
           <h1>{tipoDe(habitacion)} <small className="text-muted fs-5">{habitacion.codigo}</small></h1>
           <p className="lead">{habitacion.descripcion}</p>
-          <p>👥 Capacidad: {habitacion.capacidad}</p>
+          <p>Capacidad: {habitacion.capacidad} {habitacion.capacidad === 1 ? 'persona' : 'personas'}</p>
           <p className="fs-4 fw-bold">
             {habitacion.oferta && <del className="text-muted fs-6 me-2">{formatoCLP(habitacion.precio)}</del>}
             {formatoCLP(precioNoche(habitacion))} / noche

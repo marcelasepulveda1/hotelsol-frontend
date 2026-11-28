@@ -38,7 +38,7 @@ export default function BuscadorDisponibilidad() {
           </select>
         </div>
         <div className="col-6 col-md-3">
-          <button type="submit" className="btn btn-success w-100">🔎 Buscar disponibilidad</button>
+          <button type="submit" className="btn btn-success w-100">Buscar disponibilidad</button>
         </div>
       </div>
       {error && <div className="text-danger small mt-2" role="alert">{error}</div>}

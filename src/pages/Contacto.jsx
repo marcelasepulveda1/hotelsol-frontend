@@ -35,9 +35,9 @@ export default function Contacto() {
           <h1>Contacto</h1>
           <p className="text-muted">¿Tienes dudas sobre tu reserva o quieres cotizar para un grupo? Escríbenos.</p>
           <ul className="list-unstyled">
-            <li>📍 Providencia, Santiago</li>
-            <li>📞 +56 2 2345 6789</li>
-            <li>✉ reservas@hotelsol.cl</li>
+            <li>Providencia, Santiago</li>
+            <li>+56 2 2345 6789</li>
+            <li>reservas@hotelsol.cl</li>
           </ul>
         </div>
         <div className="col-12 col-md-7">
