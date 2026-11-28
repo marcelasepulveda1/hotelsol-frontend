@@ -16,7 +16,6 @@ export default function Home() {
           <p className="lead">Hotel boutique en Providencia. Reserva en línea y revisa tu reserva en tiempo real.</p>
           <BuscadorDisponibilidad />
         </div>
-        <small className="credito-foto">Foto: {PORTADA.autor} · {PORTADA.licencia}</small>
       </section>
 
       <section className="container my-5">
