@@ -75,5 +75,12 @@ docs/                     Documentos de las entregas
 - **Cobertura:** 98% líneas, 92% ramas y 98% funciones. El umbral exigido es 80%.
 
 ## Documentos de la entrega
-- [ERS versión 2](docs/ERS_V2_HotelSol.md) (EP2)
-- [Documento de cobertura de testing](docs/Cobertura_Testing.md) (EP2)
+**EP3** (en el repositorio del backend):
+- [ERS versión 3](https://github.com/marcelasepulveda1/hotelsol-backend/blob/main/docs/ERS_V3_HotelSol.md)
+- [Documentación de APIs](https://github.com/marcelasepulveda1/hotelsol-backend/blob/main/docs/Documentacion_APIs.md)
+- [Documento de APIs e Integración](https://github.com/marcelasepulveda1/hotelsol-backend/blob/main/docs/Documento_APIs_Integracion.md)
+- [Manual de usuario](https://github.com/marcelasepulveda1/hotelsol-backend/blob/main/docs/Manual_Usuario_HotelSol.md)
+
+**EP2:**
+- [ERS versión 2](docs/ERS_V2_HotelSol.md)
+- [Documento de cobertura de testing](docs/Cobertura_Testing.md)

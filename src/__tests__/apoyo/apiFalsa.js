@@ -31,21 +31,39 @@ const USUARIOS = [
   { id: 3, nombre: 'Juan Pérez', correo: 'juan@correo.cl', clave: 'juan123', rol: 'CLIENTE', activo: true },
 ];
 
-const reserva = (id, correo, huesped, habId, checkIn, checkOut, estado, total) => ({
-  id, codigo: `RS00${id}`, huesped, correoUsuario: correo, habitacionId: habId,
-  habitacionCodigo: `HB00${habId}`, categoria: CATEGORIAS[habId - 1].nombre, checkIn, checkOut,
-  noches: 2, total, estado, fechaCreacion: '2026-10-01T10:00:00',
-  detalles: [{ descripcion: `Habitación HB00${habId}`, cantidad: 2, precioUnitario: total / 2, subtotal: total }],
-});
+const noches = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+
+// Arma la reserva igual que el backend: línea de la habitación (noches x precio final) + líneas de servicios.
+function reserva(id, correo, huesped, habId, checkIn, checkOut, estado, servicios = []) {
+  const h = habitacionesIniciales()[habId - 1];
+  const n = noches(checkIn, checkOut);
+  const detalles = [{
+    descripcion: `Habitación ${h.codigo} - ${h.categoria.nombre}${h.oferta ? ' (oferta -20%)' : ''}`,
+    cantidad: n, precioUnitario: h.precioFinal, subtotal: n * h.precioFinal,
+  }];
+  servicios.forEach(({ servicioId, cantidad }) => {
+    const s = SERVICIOS.find((x) => x.id === servicioId);
+    detalles.push({ descripcion: s.nombre, cantidad, precioUnitario: s.precio, subtotal: cantidad * s.precio });
+  });
+  return {
+    id, codigo: `RS${String(id).padStart(3, '0')}`, huesped, correoUsuario: correo, habitacionId: habId,
+    habitacionCodigo: h.codigo, categoria: h.categoria.nombre, checkIn, checkOut, noches: n,
+    total: detalles.reduce((t, d) => t + d.subtotal, 0), estado, fechaCreacion: '2026-10-01T10:00:00', detalles,
+  };
+}
 
 let bd;
 export function reiniciarApi() {
+  // Mismos datos que carga el DataInitializer del backend (RS001 a RS005)
   bd = {
     habitaciones: habitacionesIniciales(),
     usuarios: USUARIOS.map((u) => ({ ...u })),
     reservas: [
-      reserva(1, 'juan@correo.cl', 'Juan Pérez', 2, '2026-10-20', '2026-10-23', 'RESERVADO', 156000),
-      reserva(2, 'admin@hotelsol.cl', 'María González', 5, '2026-10-21', '2026-10-25', 'RESERVADO', 600000),
+      reserva(1, 'juan@correo.cl', 'Juan Pérez', 2, '2026-10-20', '2026-10-23', 'RESERVADO', [{ servicioId: 1, cantidad: 3 }]),
+      reserva(2, 'admin@hotelsol.cl', 'María González', 5, '2026-10-21', '2026-10-25', 'RESERVADO', [{ servicioId: 3, cantidad: 4 }]),
+      reserva(3, 'admin@hotelsol.cl', 'Carlos Muñoz', 1, '2026-10-19', '2026-10-20', 'HOSPEDADO'),
+      reserva(4, 'admin@hotelsol.cl', 'Ana Silva', 6, '2026-10-22', '2026-10-28', 'RESERVADO'),
+      reserva(5, 'admin@hotelsol.cl', 'Pedro Rojas', 3, '2026-10-18', '2026-10-19', 'CHECK_OUT'),
     ],
   };
 }
@@ -150,7 +168,7 @@ function responder(metodo, ruta, cuerpo, headers) {
       return error(409, `La habitación ${h.codigo} ya está reservada en esas fechas`);
     }
     const id = bd.reservas.length + 1;
-    const nueva = { ...reserva(id, u.correo, cuerpo.huesped, h.id, cuerpo.checkIn, cuerpo.checkOut, 'RESERVADO', h.precioFinal * 2) };
+    const nueva = reserva(id, u.correo, cuerpo.huesped, h.id, cuerpo.checkIn, cuerpo.checkOut, 'RESERVADO', cuerpo.servicios || []);
     bd.reservas.push(nueva);
     return resp(201, nueva);
   }

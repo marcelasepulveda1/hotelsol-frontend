@@ -74,11 +74,11 @@ describe('Tienda conectada a la API', () => {
     await userEvent.type(screen.getByLabelText('Correo'), 'juan@correo.cl');
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar reserva' }));
     expect(await screen.findByText(/Reserva confirmada/)).toBeInTheDocument();
-    expect(screen.getByText('RS003')).toBeInTheDocument();
+    expect(screen.getByText('RS006')).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/reservas'),
       expect.objectContaining({ method: 'POST', headers: expect.objectContaining({ Authorization: 'Bearer token-juan@correo.cl' }) }));
     await userEvent.click(screen.getByRole('link', { name: 'Ver mis reservas' }));
-    expect(await screen.findByText('RS003')).toBeInTheDocument();
+    expect(await screen.findByText('RS006')).toBeInTheDocument();
   });
 
   it('si la habitación se ocupó mientras tanto, se muestra la página de error', async () => {
