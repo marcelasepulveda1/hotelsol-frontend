@@ -4,8 +4,11 @@
    azul océano, arena y un acento terracota (atardecer del desierto)
    ========================================================== */
 :root {
-  --hs-oceano: #12354d;
-  --hs-oceano-2: #1d5373;
+  --hs-oceano: #2d2a26;      /* carbón cálido (reemplaza al azul) */
+  --hs-oceano-2: #4a453f;
+  --hs-vidrio: rgba(28, 26, 23, 0.45);        /* vidrio oscuro traslúcido */
+  --hs-vidrio-claro: rgba(255, 255, 255, 0.18);
+  --hs-borde-vidrio: rgba(255, 255, 255, 0.35);
   --hs-terracota: #c8553d;
   --hs-arena: #f3ece1;
   --hs-fondo: #faf8f4;
@@ -15,17 +18,24 @@
   --bs-body-font-family: 'Nunito', system-ui, sans-serif;
   --bs-body-bg: var(--hs-fondo);
   --bs-body-color: var(--hs-texto);
-  --bs-link-color-rgb: 29, 83, 115;
-  --bs-link-hover-color-rgb: 200, 85, 61;
+  --bs-link-color-rgb: 200, 85, 61;
+  --bs-link-hover-color-rgb: 140, 58, 40;
 }
 
 h1, h2, h3, .navbar-brand, .display-5, .card-title { font-family: 'Playfair Display', Georgia, serif; color: var(--hs-oceano); }
 
-/* ---------- Barra de navegación ---------- */
-.navbar.bg-dark { background: var(--hs-oceano) !important; }
-.navbar-brand { color: #fff !important; display: flex; align-items: center; gap: .4rem; font-size: 1.45rem; }
-.navbar-brand svg { color: #e9b24a; }
-.navbar .nav-link.active { color: #fff !important; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: #e9b24a; }
+/* ---------- Barra de navegación traslúcida (efecto vidrio) ---------- */
+.navbar.bg-dark {
+  background: var(--hs-vidrio) !important;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, .15);
+}
+main { padding-top: 64px; }
+.navbar-brand { color: #fff !important; font-size: 1.6rem; letter-spacing: 1px; font-style: italic; }
+.navbar .nav-link { color: rgba(255, 255, 255, .85) !important; text-transform: uppercase; font-size: .82rem; letter-spacing: 1px; }
+.navbar .nav-link.active, .navbar .nav-link:hover { color: #fff !important; }
+.navbar .nav-link.active { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: rgba(255, 255, 255, .7); }
+.navbar .btn-outline-light { border-color: var(--hs-borde-vidrio); }
 
 /* ---------- Botones ---------- */
 .btn { border-radius: 6px; font-weight: 700; }
@@ -40,10 +50,10 @@ h1, h2, h3, .navbar-brand, .display-5, .card-title { font-family: 'Playfair Disp
 
 /* ---------- Portada con fotografía ---------- */
 .hero {
-  position: relative; color: #fff; padding: 6rem 0 4.5rem;
+  position: relative; color: #fff; padding: calc(6rem + 64px) 0 4.5rem; margin-top: -64px;
   background-size: cover; background-position: center 60%;
 }
-.hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 30, 45, .55), rgba(10, 30, 45, .35) 60%, rgba(10, 30, 45, .65)); }
+.hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .35), rgba(0, 0, 0, .15) 60%, rgba(0, 0, 0, .45)); }
 .hero > .container { position: relative; }
 .hero h1 { color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, .35); }
 .hero .lead { color: rgba(255, 255, 255, .92); max-width: 620px; margin: 0 auto 2rem; }
@@ -79,22 +89,31 @@ h1, h2, h3, .navbar-brand, .display-5, .card-title { font-family: 'Playfair Disp
 
 /* ---------- Formularios y tablas ---------- */
 .form-control, .form-select { border-radius: 6px; }
-.form-control:focus, .form-select:focus { border-color: var(--hs-oceano-2); box-shadow: 0 0 0 .2rem rgba(29, 83, 115, .15); }
+.form-control:focus, .form-select:focus { border-color: var(--hs-oceano-2); box-shadow: 0 0 0 .2rem rgba(200, 85, 61, .18); }
 .table { --bs-table-bg: transparent; }
 .table thead th { color: var(--hs-oceano); border-bottom: 2px solid var(--hs-oceano); }
 .table-responsive { background: #fff; border-radius: var(--hs-radio); border: 1px solid #ece6da; padding: .5rem 1rem; }
 .alert { border-radius: var(--hs-radio); }
-.card.text-bg-primary { background: var(--hs-oceano) !important; }
-.card.text-bg-success { background: #2f7a68 !important; }
-.card.text-bg-warning { background: #e9b24a !important; color: var(--hs-oceano) !important; }
+.card.text-bg-primary { background: rgba(45, 42, 38, .82) !important; backdrop-filter: blur(6px); }
+.card.text-bg-success { background: rgba(200, 85, 61, .85) !important; }
+.card.text-bg-warning { background: rgba(214, 190, 150, .75) !important; color: var(--hs-oceano) !important; }
 .card[class*='text-bg-'] .display-6 { font-family: 'Playfair Display', Georgia, serif; }
 
-/* ---------- Buscador ---------- */
-.buscador { max-width: 880px; border-radius: var(--hs-radio); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
-.buscador .form-label { color: var(--hs-oceano); }
+/* ---------- Buscador traslúcido (como el cuadro de reserva de la referencia) ---------- */
+.buscador.card {
+  max-width: 880px; border-radius: var(--hs-radio);
+  background: var(--hs-vidrio-claro); border: 1px solid var(--hs-borde-vidrio);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+}
+.buscador .form-label { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+.buscador .form-control, .buscador .form-select { background-color: rgba(255, 255, 255, .85); border-color: transparent; }
+.buscador .text-danger { color: #fff !important; background: rgba(200, 85, 61, .85); display: inline-block; padding: .1rem .5rem; border-radius: 4px; }
 
 /* ---------- Pie de página ---------- */
-.pie { background: var(--hs-oceano); color: rgba(255, 255, 255, .8); }
+.pie { position: relative; color: rgba(255, 255, 255, .85); background-size: cover; background-position: center; }
+.pie::before { content: ''; position: absolute; inset: 0; background: rgba(20, 18, 15, .72); backdrop-filter: blur(2px); }
+.pie > .container { position: relative; }
 .pie h5 { color: #fff; font-family: 'Playfair Display', Georgia, serif; }
 .pie a { color: rgba(255, 255, 255, .8); text-decoration: none; }
 .pie a:hover { color: #fff; text-decoration: underline; }
@@ -104,9 +123,9 @@ h1, h2, h3, .navbar-brand, .display-5, .card-title { font-family: 'Playfair Disp
 .boton-tema { width: 34px; height: 34px; padding: 0; display: inline-grid; place-items: center; }
 
 /* ---------- Modo oscuro ---------- */
-[data-bs-theme='dark'] { --hs-fondo: #10171e; --hs-arena: #1b2530; --bs-body-bg: #10171e; --bs-body-color: #e4e4e4; }
+[data-bs-theme='dark'] { --hs-fondo: #171513; --hs-arena: #25221e; --bs-body-bg: #171513; --bs-body-color: #e4e4e4; }
 [data-bs-theme='dark'] h1, [data-bs-theme='dark'] h2, [data-bs-theme='dark'] h3, [data-bs-theme='dark'] .card-title,
-[data-bs-theme='dark'] .table thead th, [data-bs-theme='dark'] .buscador .form-label { color: #f0d9b5; }
-[data-bs-theme='dark'] .card, [data-bs-theme='dark'] .table-responsive { background: #18222c; border-color: #26323e; }
-[data-bs-theme='dark'] .navbar.bg-dark, [data-bs-theme='dark'] .pie { background: #0a1016 !important; }
+[data-bs-theme='dark'] .table thead th { color: #f0d9b5; }
+[data-bs-theme='dark'] .card, [data-bs-theme='dark'] .table-responsive { background: #211e1b; border-color: #34302b; }
+[data-bs-theme='dark'] .navbar.bg-dark { background: rgba(0, 0, 0, .55) !important; }
 [data-bs-theme='dark'] .subtitulo, [data-bs-theme='dark'] .dato { color: #a9b3bd; }

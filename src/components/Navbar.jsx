@@ -2,7 +2,6 @@ import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useReserva } from '../context/ReservaContext';
 import { useAuth } from '../context/AuthContext';
 import BotonTema from './BotonTema';
-import { IconoSol } from './Iconos';
 
 const NOMBRE_ROL = { ADMIN: 'Administrador', VENDEDOR: 'Vendedor', CLIENTE: 'Cliente' };
 
@@ -17,9 +16,9 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="navbar navbar-expand-md navbar-dark bg-dark">
+    <nav className="navbar navbar-expand-md navbar-dark bg-dark fixed-top">
       <div className="container">
-        <Link className="navbar-brand fw-bold" to="/"><IconoSol width={24} height={24} /> HotelSol</Link>
+        <Link className="navbar-brand" to="/">HotelSol</Link>
         <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Abrir menú">
           <span className="navbar-toggler-icon"></span>
         </button>

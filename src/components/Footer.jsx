@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
+import { ATARDECER } from '../data/fotos';
 
 export default function Footer() {
   return (
-    <footer className="pie pt-5 pb-3 mt-5">
+    <footer className="pie pt-5 pb-3 mt-5" style={{ backgroundImage: `url("${ATARDECER.url}")` }}>
       <div className="container">
         <div className="row g-4">
           <div className="col-12 col-md-5">
@@ -28,7 +29,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="linea text-center pt-3 mt-3">
-          <small>HotelSol · Providencia, Santiago · Desde 2012</small>
+          <small>HotelSol · Providencia, Santiago · Desde 2012 · Foto de fondo: {ATARDECER.autor} ({ATARDECER.licencia})</small>
         </div>
       </div>
     </footer>
