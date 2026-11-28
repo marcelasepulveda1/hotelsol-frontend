@@ -161,10 +161,10 @@ main { padding-top: 64px; }
 
 /* ---------- Fondo de página con fotos del norte (dunas / Valle del Elqui) en vez de blanco ---------- */
 body {
-  background-image: linear-gradient(rgba(250, 246, 240, .62), rgba(250, 246, 240, .62)), var(--fondo-pagina, none);
+  background-image: linear-gradient(rgba(250, 246, 240, .32), rgba(250, 246, 240, .42)), var(--fondo-pagina, none);
   background-size: cover; background-position: center; background-attachment: fixed;
 }
-[data-bs-theme='dark'] body { background-image: linear-gradient(rgba(16, 14, 12, .78), rgba(16, 14, 12, .78)), var(--fondo-pagina, none); }
+[data-bs-theme='dark'] body { background-image: linear-gradient(rgba(16, 14, 12, .5), rgba(16, 14, 12, .6)), var(--fondo-pagina, none); }
 /* Tarjetas, tablas y franjas en vidrio para que se vea la foto detrás */
 .card:not([class*='text-bg-']), .table-responsive, .list-group-item, .modal-content {
   background: rgba(255, 255, 255, .72); border-color: rgba(255, 255, 255, .55);
@@ -176,5 +176,7 @@ body {
   background: rgba(33, 30, 27, .72); border-color: rgba(255, 255, 255, .08);
 }
 [data-bs-theme='dark'] .franja { background: rgba(23, 21, 19, .55); }
-.titulo-seccion { text-shadow: 0 1px 6px rgba(255, 255, 255, .6); }
-[data-bs-theme='dark'] .titulo-seccion { text-shadow: none; }
+.titulo-seccion { display: inline-block; padding: .15rem .9rem; border-radius: 12px; background: rgba(255, 255, 255, .6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+[data-bs-theme='dark'] .titulo-seccion { background: rgba(20, 18, 16, .55); }
+[data-bs-theme='dark'] .btn-outline-secondary, [data-bs-theme='dark'] .btn-outline-dark { color: #e4e4e4; border-color: rgba(255, 255, 255, .45); }
+
